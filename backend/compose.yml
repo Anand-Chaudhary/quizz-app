@@ -1,0 +1,34 @@
+services:
+  postgres:
+    image: postgres:17-alpine
+    container_name: quizz-app-postgres
+    environment:
+      POSTGRES_USER: quizzapp
+      POSTGRES_PASSWORD: quizzapp
+      POSTGRES_DB: quizzapp
+    ports:
+      - "5433:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U quizzapp"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+  redis:
+    image: redis:8-alpine
+    container_name: quizz-app-redis
+    ports:
+      - "6379:6379"
+
+  rabbitmq:
+    image: rabbitmq:3-management-alpine
+    container_name: quizz-app-rabbitmq
+    environment:
+      RABBITMQ_DEFAULT_USER: quizzapp
+      RABBITMQ_DEFAULT_PASS: quizzapp
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+volumes:
+  pgdata:
