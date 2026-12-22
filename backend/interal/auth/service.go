@@ -71,7 +71,7 @@ func (s *Service) Refresh(ctx context.Context, refreshToken string) (AuthResult,
 	}
 
 	user, err := s.store.GetUserByID(ctx, userID)
-	if errors.Is(err, ErrNotFound){
+	if errors.Is(err, ErrNotFound) {
 		return AuthResult{}, ErrInvalidToken
 	}
 	if err != nil {
@@ -84,7 +84,7 @@ func (s *Service) LogOut(ctx context.Context, refreshToken string) error {
 	if refreshToken == "" {
 		return nil
 	}
-	return s.store.RevokeRefreshTokens(ctx, HashRefreshToken(refreshToken))
+	return s.store.RevokeRefreshToken(ctx, HashRefreshToken(refreshToken))
 }
 
 func (s *Service) Me(ctx context.Context, userID string) (User, error) {

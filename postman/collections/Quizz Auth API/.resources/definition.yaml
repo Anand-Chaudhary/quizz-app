@@ -1,0 +1,10 @@
+$kind: collection
+description: Auth service endpoints (Go, port 5000) discovered in backend/cmd/auth and backend/interal/auth.
+variables:
+  base_url: http://localhost:5000
+  access_token: ""
+  refresh_token: ""
+auth:
+  type: bearer
+  credentials:
+    token: "{{access_token}}"

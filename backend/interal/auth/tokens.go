@@ -46,7 +46,7 @@ func (m *TokenManager) NewAccessToken(u User) (string, error) {
 	return jwt.NewWithClaims(jwt.SigningMethodHS256, claims).SignedString(m.secret)
 }
 
-func (m *TokenManager) ParseAccessToken(raw string) (string, error) {
+func (m *TokenManager) ParseAccessToken(raw string) (*Claims, error) {
 	claims := &Claims{}
 	_, err := jwt.ParseWithClaims(raw, claims,
 		func(*jwt.Token) (any, error) { return m.secret, nil },
@@ -55,9 +55,9 @@ func (m *TokenManager) ParseAccessToken(raw string) (string, error) {
 		jwt.WithExpirationRequired(),
 	)
 	if err != nil {
-		return "", fmt.Errorf("%w: %v", ErrInvalidToken, err)
+		return nil, fmt.Errorf("%w: %v", ErrInvalidToken, err)
 	}
-	return claims.Subject, nil
+	return claims, nil
 }
 
 func NewRefreshToken() (plain, hash string, err error) {

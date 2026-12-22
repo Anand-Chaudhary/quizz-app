@@ -17,7 +17,7 @@ type Store interface {
 
 	SaveRefreshToken(ctx context.Context, userID, tokenHash string, expiresAt int64) error
 	ConsumeRefreshToken(ctx context.Context, tokenHash string) (userId string, err error)
-	RevokeRefreshTokens(ctx context.Context, tokenHash string) error
+	RevokeRefreshToken(ctx context.Context, tokenHash string) error
 
 	Ping(ctx context.Context) error
 }
@@ -26,15 +26,17 @@ type PostgresStore struct {
 	pool *pgxpool.Pool
 }
 
+var _ Store = (*PostgresStore)(nil)
+
 func NewPostgresStore(pool *pgxpool.Pool) *PostgresStore {
 	return &PostgresStore{pool: pool}
 }
 
-const userColumns = "id, email, display_name, password_hash, role"
+const userColumns = "id, email, display_name, password_hash, role, created_at"
 
 func scanUser(row pgx.Row) (User, error) {
 	var u User
-	err := row.Scan(&u.ID, &u.Email, &u.DisplayName, &u.PasswordHash, &u.Role, &u.PasswordHash, &u.CreatedAt)
+	err := row.Scan(&u.ID, &u.Email, &u.DisplayName, &u.PasswordHash, &u.Role, &u.CreatedAt)
 	if errors.Is(err, pgx.ErrNoRows) {
 		return User{}, ErrNotFound
 	}
@@ -147,7 +149,7 @@ func (s *PostgresStore) ConsumeRefreshToken(ctx context.Context, tokenHash strin
 func (s *PostgresStore) RevokeRefreshToken(ctx context.Context, tokenHash string) error {
 	_, err := s.pool.Exec(ctx,
 		`UPDATE refresh_tokens SET revoked_at = now()
-		WHERE token_hash = $1::uuid AND revoked_at IS NULL`, tokenHash)
+		WHERE token_hash = $1 AND revoked_at IS NULL`, tokenHash)
 	if err != nil {
 		return fmt.Errorf("revoke refresh token: %w", err)
 	}

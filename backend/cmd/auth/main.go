@@ -16,14 +16,6 @@ import (
 	"github.com/jackc/pgx/v5/pgxpool"
 )
 
-type authStoreAdapter struct {
-	*auth.PostgresStore
-}
-
-func (authStoreAdapter) RevokeRefreshTokens(context.Context, string) error {
-	return errors.New("refresh-token revocation is not supported by the Postgres store")
-}
-
 func main() {
 	logger := slog.New(slog.NewTextHandler(os.Stdout, nil))
 
@@ -43,7 +35,7 @@ func main() {
 	}
 	defer pool.Close()
 
-	store := authStoreAdapter{PostgresStore: auth.NewPostgresStore(pool)}
+	store := auth.NewPostgresStore(pool)
 	tokens := auth.NewTokenManager(cfg.JWTSecret, cfg.AccessTTL, cfg.RefreshTTL)
 	service := auth.NewService(store, tokens)
 	handler := auth.NewHandler(service, tokens, logger)
