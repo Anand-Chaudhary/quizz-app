@@ -30,15 +30,28 @@ services:
     ports:
       - "5672:5672"
       - "15672:15672"
-  migrate:
+  auth-migrate:
     image: "migrate/migrate:v4.15.2"
-    container_name: quizz-app-migrate
+    container_name: quizz-app-auth-migrate
     profiles: ["tools"]
     volumes:
       - ./db/migrations:/migrations
     command:
       - "-path=/migrations/auth"
-      - "-database=postgres://quizzapp:quizzapp@postgres:5432/quizzapp?sslmode=disable&x-migrations-table=schema_migrations"
+      - "-database=postgres://quizzapp:quizzapp@postgres:5432/quizzapp?sslmode=disable&x-migrations-table=auth_schema_migrations"
+      - "up"
+    depends_on:
+      postgres:
+        condition: service_healthy
+  quiz-migrate:
+    image: "migrate/migrate:v4.15.2"
+    container_name: quizz-app-quizz-migrate
+    profiles: ["tools"]
+    volumes:
+      - ./db/migrations:/migrations
+    command:
+      - "-path=/migrations/quiz"
+      - "-database=postgres://quizzapp:quizzapp@postgres:5432/quizzapp?sslmode=disable&x-migrations-table=quiz_schema_migrations"
       - "up"
     depends_on:
       postgres:
