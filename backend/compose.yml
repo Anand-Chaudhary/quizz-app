@@ -56,5 +56,18 @@ services:
     depends_on:
       postgres:
         condition: service_healthy
+  leaderboard-migrate:
+    image: "migrate/migrate:v4.15.2"
+    container_name: quizz-app-leaderboard-migrate
+    profiles: ["tools"]
+    volumes:
+      - ./db/migrations:/migrations
+    command:
+      - "-path=/migrations/leaderboard"
+      - "-database=postgres://quizzapp:quizzapp@postgres:5432/quizzapp?sslmode=disable&x-migrations-table=leaderboard_schema_migrations"
+      - "up"
+    depends_on:
+      postgres:
+        condition: service_healthy
 volumes:
   pgdata:
