@@ -1,0 +1,7 @@
+$kind: http-request
+name: Readiness Check
+order: 2000
+method: GET
+url: '{{base_url}}/readyz'
+auth:
+  type: noauth

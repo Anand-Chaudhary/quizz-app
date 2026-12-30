@@ -1,0 +1,21 @@
+$kind: http-request
+name: Submit Results
+order: 3000
+method: POST
+url: '{{base_url}}/v1/leaderboards/{{game_id}}/results'
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "results": [
+        { "player_name": "Alice", "score": 900 },
+        { "player_name": "Bob", "score": 750 }
+      ]
+    }
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test('Status is 201', () => pm.response.to.have.status(201));

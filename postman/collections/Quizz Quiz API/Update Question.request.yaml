@@ -1,0 +1,23 @@
+$kind: http-request
+name: Update Question
+order: 9000
+method: PUT
+url: '{{base_url}}/api/v1/quizzes/{{quiz_id}}/questions/{{question_id}}'
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "prompt": "What is the capital of Italy?",
+      "options": ["Berlin", "Madrid", "Paris", "Rome"],
+      "correct_index": 3,
+      "time_limit_sec": 30,
+      "points": 200,
+      "position": 1
+    }
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test('Status is 200', () => pm.response.to.have.status(200));

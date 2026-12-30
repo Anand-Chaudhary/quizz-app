@@ -1,0 +1,25 @@
+$kind: http-request
+name: Register
+order: 3000
+method: POST
+url: '{{base_url}}/api/v1/auth/register'
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "email": "user@example.com",
+      "display_name": "Test User",
+      "password": "Password123!"
+    }
+auth:
+  type: noauth
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test('Status is 201', () => pm.response.to.have.status(201));
+      const json = pm.response.json();
+      pm.collectionVariables.set('access_token', json.tokens.access_token);
+      pm.collectionVariables.set('refresh_token', json.tokens.refresh_token);

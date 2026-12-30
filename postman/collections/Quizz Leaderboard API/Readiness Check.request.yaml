@@ -1,0 +1,12 @@
+$kind: http-request
+name: Readiness Check
+order: 2000
+method: GET
+url: '{{base_url}}/readyz'
+auth:
+  type: noauth
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test('Status is 200', () => pm.response.to.have.status(200));
