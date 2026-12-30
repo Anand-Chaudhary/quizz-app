@@ -1,0 +1,11 @@
+$kind: collection
+description: Quiz service endpoints (Go, port 5001) discovered in backend/cmd/quiz and backend/interal/quiz. Run Login in the Quizz Auth API collection first and copy the access token into access_token.
+variables:
+  base_url: http://localhost:5001
+  access_token: ""
+  quiz_id: ""
+  question_id: ""
+auth:
+  type: bearer
+  credentials:
+    token: "{{access_token}}"

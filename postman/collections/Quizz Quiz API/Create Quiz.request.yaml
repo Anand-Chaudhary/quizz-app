@@ -1,0 +1,21 @@
+$kind: http-request
+name: Create Quiz
+order: 3000
+method: POST
+url: '{{base_url}}/api/v1/quizzes'
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "title": "General Knowledge",
+      "description": "A quiz about general knowledge"
+    }
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test('Status is 201', () => pm.response.to.have.status(201));
+      const json = pm.response.json();
+      pm.collectionVariables.set('quiz_id', json.id);
