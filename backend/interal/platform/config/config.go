@@ -16,9 +16,13 @@ type Config struct {
 }
 
 func Load() (Config, error) {
+	return LoadWithAddr(":5000")
+}
+
+func LoadWithAddr(defaultAddr string) (Config, error) {
 	cfg := Config{
 		Env:         getenv("APP_ENV", "development"),
-		Addr:        getenv("APP_ADDR", ":5000"),
+		Addr:        getenv("APP_ADDR", defaultAddr),
 		DatabaseURL: getenv("DATABASE_URL", "postgres://quizzapp:quizzapp@localhost:5433/quizzapp?sslmode=disable"),
 		JWTSecret:   os.Getenv("JWT_SECRET"),
 	}

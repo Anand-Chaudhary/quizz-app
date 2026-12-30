@@ -6,8 +6,8 @@ CREATE TABLE games (
     quiz_title TEXT NOT NULL,
     quiz_snapshot JSONB NOT NULL,
     status TEXT NOT NULL DEFAULT 'lobby'
-            CHECK(status IN('lobby', 'in_progress', 'finished', 'abandoned'))
-    created_at TIMESTAMPTZ WITH TIME ZONE NOT NULL DEFAULT now(),
+            CHECK(status IN ('lobby', 'in_progress', 'finished', 'abandoned')),
+    created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
     started_at TIMESTAMPTZ,
     finished_at TIMESTAMPTZ
 );

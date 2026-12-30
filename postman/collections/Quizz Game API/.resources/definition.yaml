@@ -1,0 +1,11 @@
+$kind: collection
+description: Game service endpoints (Go, port 5002) discovered in backend/cmd/game and backend/interal/game. Run Login in the Quizz Auth API collection first and copy the access token into access_token. The WebSocket endpoint GET /api/v1/games/{code}/ws is not an HTTP request; connect to it with a WebSocket request.
+variables:
+  base_url: http://localhost:5002
+  access_token: ""
+  quiz_id: ""
+  game_code: ""
+auth:
+  type: bearer
+  credentials:
+    token: "{{access_token}}"

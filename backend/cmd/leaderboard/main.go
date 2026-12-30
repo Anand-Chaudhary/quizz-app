@@ -20,7 +20,7 @@ import (
 func main() {
 	logger := slog.New(slog.NewTextHandler(os.Stdout, nil))
 
-	cfg, err := config.Load()
+	cfg, err := config.LoadWithAddr(":5003")
 	if err != nil {
 		logger.Error("invalid configuration", "error", err)
 		os.Exit(1)

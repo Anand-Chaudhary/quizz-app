@@ -1,7 +1,7 @@
 $kind: collection
-description: Leaderboard service endpoints (Go) discovered in backend/cmd/leaderboard and backend/interal/leaderboard. Port comes from APP_ADDR (default :5000), so set base_url to match your run configuration.
+description: Leaderboard service endpoints (Go) discovered in backend/cmd/leaderboard and backend/interal/leaderboard. Port comes from APP_ADDR (default :5003), so set base_url to match your run configuration.
 variables:
-  base_url: http://localhost:5002
+  base_url: http://localhost:5003
   access_token: ""
   game_id: 7c9e6679-7425-40de-944b-e07fc1f90ae7
 auth:
