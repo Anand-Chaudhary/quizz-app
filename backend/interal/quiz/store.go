@@ -40,12 +40,13 @@ func (s *PostgresStore) Create(ctx context.Context, ownerId string, req CreateQu
 	err := s.pool.QueryRow(ctx, `
 			INSERT INTO quizzes (owner_id, title, description)
 			VALUES ($1, $2, $3)
-			RETURNING id, owner_id, title, description, created_at, updated_at
+			RETURNING id, owner_id, title, description, is_published, created_at, updated_at
 		`, ownerId, req.Title, req.Description).Scan(
 		&quiz.ID,
 		&quiz.OwnerID,
 		&quiz.Title,
 		&quiz.Description,
+		&quiz.IsPublished,
 		&quiz.CreatedAt,
 		&quiz.UpdatedAt,
 	)
@@ -58,7 +59,7 @@ func (s *PostgresStore) Create(ctx context.Context, ownerId string, req CreateQu
 
 func (s *PostgresStore) List(ctx context.Context, ownerId string) ([]Quiz, error) {
 	rows, err := s.pool.Query(ctx, `
-		SELECT id, owner_id, title, description, created_at, updated_at
+		SELECT id, owner_id, title, description, is_published, created_at, updated_at
 		FROM quizzes
 		WHERE owner_id = $1
 		ORDER BY created_at DESC
@@ -77,6 +78,7 @@ func (s *PostgresStore) List(ctx context.Context, ownerId string) ([]Quiz, error
 			&quiz.OwnerID,
 			&quiz.Title,
 			&quiz.Description,
+			&quiz.IsPublished,
 			&quiz.CreatedAt,
 			&quiz.UpdatedAt,
 		)
@@ -94,7 +96,7 @@ func (s *PostgresStore) Get(ctx context.Context, ownerId string, quizId string) 
 	var quiz Quiz
 
 	err := s.pool.QueryRow(ctx, `
-		SELECT id, owner_id, title, description, created_at, updated_at
+		SELECT id, owner_id, title, description, is_published, created_at, updated_at
 		FROM quizzes
 		WHERE id = $1 AND owner_id = $2
 	`, quizId, ownerId).Scan(
@@ -102,6 +104,7 @@ func (s *PostgresStore) Get(ctx context.Context, ownerId string, quizId string) 
 		&quiz.OwnerID,
 		&quiz.Title,
 		&quiz.Description,
+		&quiz.IsPublished,
 		&quiz.CreatedAt,
 		&quiz.UpdatedAt,
 	)
@@ -115,9 +118,10 @@ func (s *PostgresStore) Get(ctx context.Context, ownerId string, quizId string) 
 	}
 
 	rows, err := s.pool.Query(ctx, `
-		SELECT id, quiz_id, prompt, created_at, updated_at
-		FROM questions
+		SELECT id, quiz_id, prompt, options, correct_index, time_limit_sec, points, position, created_at, updated_at
+		FROM quiz_questions
 		WHERE quiz_id = $1
+		ORDER BY position
 	`, quizId)
 
 	if err != nil {
@@ -204,7 +208,7 @@ func (s *PostgresStore) AddQuestion(ctx context.Context, ownerId string, quizId 
 
 	var question Question
 	err = s.pool.QueryRow(ctx, `
-		INSERT INTO questions (quiz_id, prompt, options, correct_index, time_limit_sec, points, position)
+		INSERT INTO quiz_questions (quiz_id, prompt, options, correct_index, time_limit_sec, points, position)
 		VALUES ($1, $2, $3, $4, $5, $6, $7)
 		RETURNING id, quiz_id, prompt, options, correct_index, time_limit_sec, points, position, created_at, updated_at
 	`, quizId, req.Prompt, optionsJSON, req.CorrectIndex, req.TimeLimitSec, req.Points, req.Position).Scan(
@@ -247,6 +251,7 @@ func (s *PostgresStore) UpdateQuestion(ctx context.Context, ownerId string, quiz
 		UPDATE quiz_questions
 		SET prompt = $1, options = $2, correct_index = $3, time_limit_sec = $4, points = $5, position = $6, updated_at = NOW()
 		WHERE id = $7 AND quiz_id = $8
+		RETURNING id, quiz_id, prompt, options, correct_index, time_limit_sec, points, position, created_at, updated_at
 	`, req.Prompt, optionsJSON, req.CorrectIndex, req.TimeLimitSec, req.Points, req.Position, questionId, quizId).Scan(
 		&question.ID,
 		&question.QuizID,
@@ -259,6 +264,9 @@ func (s *PostgresStore) UpdateQuestion(ctx context.Context, ownerId string, quiz
 		&question.CreatedAt,
 		&question.UpdatedAt,
 	)
+	if errors.Is(err, pgx.ErrNoRows) {
+		return Question{}, ErrNotFound
+	}
 	if err != nil {
 		return Question{}, err
 	}
@@ -272,7 +280,7 @@ func (s *PostgresStore) UpdateQuestion(ctx context.Context, ownerId string, quiz
 
 func (s *PostgresStore) DeleteQuestion(ctx context.Context, ownerId string, quizId string, questionId string) error {
 	result, err := s.pool.Exec(ctx, `
-		DELETE FROM questions
+		DELETE FROM quiz_questions
 		WHERE id = $1 AND quiz_id = $2
 	`, questionId, quizId)
 

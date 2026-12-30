@@ -27,9 +27,9 @@ func (s *Service) CreateGame(ctx context.Context, hostID, hostToken, quizID stri
 		return GameInfo{}, fmt.Errorf("%w: quiz_id is required", ErrQuizInvalid)
 	}
 
-	quiz, err := s.quizzes.GetQuiz(ctx, hostToken, quizID)
+	quiz, err := s.quizzes.GetQuiz(ctx, quizID, hostToken)
 	if err != nil {
-		return GameInfo{}, fmt.Errorf("%w: %v", ErrQuizInvalid, err)
+		return GameInfo{}, fmt.Errorf("fetch quiz: %w", err)
 	}
 
 	if quiz.ID == "" {

@@ -19,10 +19,10 @@ type quizResponse struct {
 	ID        string `json:"id"`
 	Title     string `json:"title"`
 	Questions []struct {
-		Text         string   `json:"text"`
+		Prompt       string   `json:"prompt"`
 		Options      []string `json:"options"`
 		CorrectIndex int      `json:"correct_index"`
-		TimeLimit    int      `json:"time_limit_seconds"`
+		TimeLimitSec int      `json:"time_limit_sec"`
 	} `json:"questions"`
 }
 
@@ -30,10 +30,10 @@ func (r quizResponse) toQuiz() Quiz {
 	q := Quiz{ID: r.ID, Title: r.Title}
 	for _, question := range r.Questions {
 		q.Questions = append(q.Questions, Question{
-			Text:         question.Text,
+			Text:         question.Prompt,
 			Options:      question.Options,
 			CorrectIndex: question.CorrectIndex,
-			TimeLimit:    question.TimeLimit,
+			TimeLimit:    question.TimeLimitSec,
 		})
 	}
 	return q
